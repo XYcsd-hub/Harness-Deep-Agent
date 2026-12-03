@@ -1,0 +1,32 @@
+# 智能客服与工单处理系统 - 后端依赖
+# 技术选型：FastAPI + PostgreSQL + Redis + Milvus + Ollama/OpenAI 兼容 LLM
+
+# Web 框架
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32
+python-multipart>=0.0.17
+
+# 配置与校验
+pydantic>=2.9
+pydantic-settings>=2.6
+email-validator>=2.2
+
+# 数据持久化
+sqlalchemy>=2.0.36
+alembic>=1.14
+psycopg[binary]>=3.2
+redis>=5.2
+pymilvus>=2.4
+
+# 认证与安全
+PyJWT>=2.10
+
+# HTTP 客户端（LLM / 外部服务）
+httpx>=0.28
+
+# 技能 front matter 解析
+PyYAML>=6.0
+
+# 测试
+pytest>=8.3
+pytest-asyncio>=0.24

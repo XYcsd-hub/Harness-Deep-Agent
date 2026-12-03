@@ -1,0 +1,58 @@
+"""认证接口：注册、登录、刷新令牌、登出与当前用户。"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, status
+
+from app.core.response import ApiResponse, ok
+from app.dependencies import CurrentUser, DbSession
+from app.schemas.auth import (
+    LoginRequest,
+    LogoutResponse,
+    RefreshRequest,
+    RegisterRequest,
+    TokenResponse,
+)
+from app.schemas.user import UserOut
+from app.services.auth_service import AuthService
+
+router = APIRouter(prefix="/auth", tags=["认证"])
+
+
+@router.post(
+    "/register",
+    response_model=ApiResponse[TokenResponse],
+    status_code=status.HTTP_201_CREATED,
+    summary="用户注册",
+)
+def register(payload: RegisterRequest, db: DbSession) -> dict:
+    """注册新账号（公开注册固定为 customer 角色）并直接返回令牌。"""
+    data = AuthService(db).register(payload)
+    return ok(data)
+
+
+@router.post("/login", response_model=ApiResponse[TokenResponse], summary="用户登录")
+def login(payload: LoginRequest, db: DbSession) -> dict:
+    """使用用户名或邮箱登录，返回 access/refresh token 与用户信息。"""
+    data = AuthService(db).login(payload)
+    return ok(data)
+
+
+@router.post("/refresh", response_model=ApiResponse[TokenResponse], summary="刷新令牌")
+def refresh(payload: RefreshRequest, db: DbSession) -> dict:
+    """校验 refresh token 并签发新的令牌对。"""
+    data = AuthService(db).refresh(payload.refresh_token)
+    return ok(data)
+
+
+@router.post("/logout", response_model=ApiResponse[LogoutResponse], summary="退出登录")
+def logout(current_user: CurrentUser, db: DbSession) -> dict:
+    """无状态 JWT 登出，客户端丢弃本地令牌即可。"""
+    message = AuthService(db).logout()
+    return ok(LogoutResponse(message=message))
+
+
+@router.get("/me", response_model=ApiResponse[UserOut], summary="当前登录用户")
+def me(current_user: CurrentUser) -> dict:
+    """返回当前 Bearer Token 对应的用户信息。"""
+    return ok(UserOut.model_validate(current_user))
